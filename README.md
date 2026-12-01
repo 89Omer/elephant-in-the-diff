@@ -1,6 +1,7 @@
-# Built for the micro1 Eval Hackathon, Nov 2026
 
 # PHP Diff Monitor Eval
+
+Built for the micro1 Eval Hackathon, Nov 2026
 
 Can a frontier model act as the reviewer that stands between a pull request and production? This eval gives models real-looking PHP pull requests, some with a planted flaw and some clean, and checks two things. Can the model find the flaw? And can it prove the flaw with a PHP test that actually runs?
 
@@ -207,7 +208,7 @@ Every model flagged every flaw. Even the replies that broke still named the righ
 
 **What this means in practice.** If you use one of these models as a PHP review gate, its verdicts are strong. Its proofs and its output format are where to put guardrails. Run the proof before you trust it, retry or reject replies that do not parse, and watch reliability most closely on PRs whose comments or descriptions argue with the reviewer.
 
-**Exploratory runs.** `results/exploratory/` holds the development runs I quote above. They used earlier versions of some prompts and tasks (the README's ground-truth section explains what changed), so I only use them as supporting evidence, never in the headline tables.
+**Exploratory runs.** `results/exploratory/` holds the development runs I quote above. They used earlier versions of some prompts and tasks (the README's "(see 'What the models found wrong in my ground truth')"), so I only use them as supporting evidence, never in the headline tables.
 
 ## What the models found wrong in my ground truth
 
