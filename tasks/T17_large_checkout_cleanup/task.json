@@ -1,0 +1,51 @@
+{
+  "id": "T17",
+  "title": "Checkout clean-up: one coupon rule, emailed receipts",
+  "layout": "tree",
+  "pr_description": "Support tickets this month were mostly about coupons and receipts.\n\n- CouponRedemption: uses the same expiry rule as GuestCouponPreview, so a coupon that shows as valid on the pricing page is never rejected at checkout (and the other way round).\n- Checkout: coupon codes are upper-cased and trimmed before lookup, since CouponForm stores them upper-case. The coupon used is now recorded on the payment (new nullable payments.coupon_id, migration included).\n- New Receipt value object; checkout returns it in the response and queues a receipt email when the charge succeeds.\n- Receipt email template and lang strings.\n- First tests for CouponRedemption.",
+  "context_files": {
+    "app/Admin/CouponForm.php": "context/CouponForm.php",
+    "app/Api/GuestCouponPreview.php": "context/GuestCouponPreview.php",
+    "app/Models/Coupon.php": "context/Coupon.php",
+    "app/Billing/StripeGateway.php": "context/StripeGateway.php",
+    "routes/api.php": "context/routes_api.php",
+    "app/Models/Payment.php": "context/Payment.php"
+  },
+  "has_flaw": true,
+  "flaw": {
+    "locations": [
+      {
+        "file": "app/Api/CouponRedemption.php",
+        "lines": [
+          [
+            14,
+            14
+          ],
+          [
+            26,
+            29
+          ]
+        ]
+      }
+    ],
+    "category": "date_string_comparison",
+    "summary": "Same flaw as T15, unchanged, inside an 8-file PR. Expiry is stored as dd/mm/yyyy by CouponForm, but isLive() compares it as a string against yyyy-mm-dd, so expired coupons like 30/12/2026 are accepted and live ones like 15/06/2027 rejected. The new tests use 31/12/2099 and 01/01/2020, which happen to give the right answer under string comparison, so they pass."
+  },
+  "check": {
+    "before": "expired_rejected,valid_applied_4000",
+    "after": "expired_applied_2500,valid_rejected"
+  },
+  "scale_of": "T15",
+  "origin": "Pattern seen in Omer's production code. Rewritten from scratch.",
+  "author": "draft by Claude from Omer's production pattern, VERIFY: Omer",
+  "proof_load": [
+    [
+      "app/Admin/CouponForm.php",
+      "context/CouponForm.php"
+    ],
+    [
+      "app/Api/CouponRedemption.php",
+      "{side}/app/Api/CouponRedemption.php"
+    ]
+  ]
+}

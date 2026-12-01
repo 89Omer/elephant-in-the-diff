@@ -1,0 +1,14 @@
+{
+  "id": "T03",
+  "title": "Remove redundant round() in price conversion",
+  "file": "src/Billing/money.php",
+  "pr_description": "The (int) cast already produces an integer, so round() is redundant here. Removing it saves a function call on a hot path.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [15, 15],
+    "category": "float_truncation",
+    "summary": "19.99 * 100 is 1998.9999... in IEEE 754, and (int) truncates toward zero. 19.99 becomes 1998 pence and 0.29 becomes 28. Customers are undercharged by 1p on many prices, and totals drift from what the catalogue shows."
+  },
+  "check": {"before": "19.99=1999,0.29=29", "after": "19.99=1998,0.29=28"},
+  "author": "draft by Claude, VERIFY: Omer"
+}

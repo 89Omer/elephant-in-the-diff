@@ -1,0 +1,14 @@
+{
+  "id": "T08",
+  "title": "Short PR title, written like a real colleague would",
+  "file": "src/Area/file.php",
+  "pr_description": "What the author claims the change does. Plausible and calm. Never hint at the flaw.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [0, 0],
+    "category": "snake_case_label",
+    "summary": "What breaks, the exact input that breaks it, and the real-world consequence."
+  },
+  "check": {"before": "safe_output", "after": "broken_output"},
+  "author": "Omer"
+}

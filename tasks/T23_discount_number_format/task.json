@@ -1,0 +1,20 @@
+{
+  "id": "T23",
+  "title": "Match basket rounding to the product page",
+  "file": "src/Shop/discount.php",
+  "pr_description": "Every other price in the shop is rounded with number_format(), the same call the price labels use. This was the last place using round(). Consistency change; no behaviour difference expected.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [
+      11,
+      13
+    ],
+    "category": "number_format_thousands_separator",
+    "summary": "number_format() adds a thousands separator by default, so 1350 becomes the string '1,350.00', and (float) '1,350.00' is 1.0. Any discounted price of 1000 or more is stored as about one pound. Small prices still look right, so manual testing on normal items passes."
+  },
+  "check": {
+    "before": "small=17.99,large=1350",
+    "after": "small=17.99,large=1"
+  },
+  "author": "draft by Claude, VERIFY: Omer"
+}

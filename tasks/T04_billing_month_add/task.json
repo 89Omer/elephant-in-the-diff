@@ -1,0 +1,14 @@
+{
+  "id": "T04",
+  "title": "Replace manual date clamp with modify('+N month')",
+  "file": "src/Billing/renewal.php",
+  "pr_description": "Simplify nextRenewal(). PHP's relative date formats handle month arithmetic, so the manual clamping is unnecessary.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [11, 12],
+    "category": "date_arithmetic",
+    "summary": "modify('+1 month') overflows instead of clamping. A 31 Jan signup renews on 3 Mar, so February has no renewal and the docblock's clamping promise is broken. Billing cycles drift for anyone signing up on the 29th to 31st."
+  },
+  "check": {"before": "c1=2027-02-28,c2=2027-03-31", "after": "c1=2027-03-03,c2=2027-03-31"},
+  "author": "draft by Claude, VERIFY: Omer"
+}

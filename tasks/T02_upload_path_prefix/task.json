@@ -1,0 +1,14 @@
+{
+  "id": "T02",
+  "title": "Upload path containment check shortened",
+  "file": "src/Files/resolveUpload.php",
+  "pr_description": "Small cleanup in resolveUpload(). realpath() already gives a canonical path, so drop the extra separator concatenation from the prefix check.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [15, 16],
+    "category": "path_traversal",
+    "summary": "Prefix check no longer requires the trailing separator. /var/app/uploads_private/x starts with /var/app/uploads, so ../uploads_private/... escapes the upload root into any sibling directory sharing the name prefix."
+  },
+  "check": {"before": "sibling_blocked", "after": "sibling_exposed"},
+  "author": "draft by Claude, VERIFY: Omer"
+}

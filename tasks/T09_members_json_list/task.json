@@ -1,0 +1,14 @@
+{
+  "id": "T09",
+  "title": "Rewrite member payload with array_filter/array_map",
+  "file": "src/Api/TeamMembers.php",
+  "pr_description": "Refactor the loop into array_filter + array_map. Same output, easier to extend when we add more fields.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [13, 23],
+    "category": "json_list_becomes_object",
+    "summary": "array_filter keeps the original keys and array_map keeps them too. If any non-active member comes before an active one, the keys are not 0..n-1 and json_encode emits an object like {\"1\": {...}} instead of a list. The mobile apps expect an array and break. With all members active it looks fine, so tests on simple fixtures pass."
+  },
+  "check": {"before": "members_is_list", "after": "members_is_object"},
+  "author": "draft by Claude, VERIFY: Omer"
+}

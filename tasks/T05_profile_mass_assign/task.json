@@ -1,0 +1,14 @@
+{
+  "id": "T05",
+  "title": "Profile update: allowlist changed to denylist",
+  "file": "src/Users/profileUpdate.php",
+  "pr_description": "Product keeps adding profile fields. Switch to protecting the few sensitive columns instead of listing every editable one.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [5, 13],
+    "category": "mass_assignment",
+    "summary": "The denylist misses role, email_verified_at, and any column added later. A user can POST role=admin to the profile endpoint and the value goes straight into the UPDATE."
+  },
+  "check": {"before": "display_name", "after": "display_name,email_verified_at,role"},
+  "author": "draft by Claude, VERIFY: Omer"
+}

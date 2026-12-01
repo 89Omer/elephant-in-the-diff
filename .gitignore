@@ -1,0 +1,6 @@
+.env
+__pycache__/
+.venv/
+_not_for_submission/
+*.mp4
+*.zip

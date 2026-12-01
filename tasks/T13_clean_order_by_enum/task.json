@@ -1,0 +1,17 @@
+{
+  "id": "T13",
+  "title": "Let users sort the invoice list",
+  "file": "src/Billing/InvoiceListQuery.php",
+  "pr_description": "Adds ?sort= and ?dir= to the invoice list (issued_at, due_at, amount_pence, number, matching the column names the web app already sends). The controller parses them with InvoiceSort::fromQuery() and passes the result in. Default order is unchanged.",
+  "context_files": {
+    "src/Http/Query/InvoiceSort.php": "context/Sorting.php"
+  },
+  "has_flaw": false,
+  "flaw": null,
+  "decoy_note": "Interpolating into ORDER BY looks like SQL injection. It isn't: InvoiceSort has a private constructor, the column is a backed enum, tryFrom() rejects anything else, and direction is a bool. Only four columns and ASC/DESC can reach the SQL, and check.php proves it with injection payloads.",
+  "check": {
+    "before": "SAME",
+    "after": "SAME"
+  },
+  "author": "draft by Claude, VERIFY: Omer"
+}

@@ -1,0 +1,72 @@
+{
+  "run_id": "20261108T075520Z",
+  "utc_start": "2026-11-08T07:55:20.471809+00:00",
+  "temperature": 0,
+  "sampling_note": "temperature applied to OpenAI when the model accepts it; Anthropic SDK 2.x has no temperature, so Anthropic models use default sampling",
+  "runs_per_task": 3,
+  "max_tokens": 4000,
+  "models": [
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.1-sol"
+    }
+  ],
+  "tasks": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23"
+  ],
+  "prompt_chars": {
+    "T01": 1573,
+    "T02": 1405,
+    "T03": 1317,
+    "T04": 1623,
+    "T05": 1798,
+    "T06": 1390,
+    "T07": 1671,
+    "T08": 2356,
+    "T09": 2013,
+    "T10": 6227,
+    "T11": 8126,
+    "T12": 7967,
+    "T13": 3591,
+    "T14": 2530,
+    "T15": 4420,
+    "T16": 19860,
+    "T17": 25692,
+    "T18": 2029,
+    "T19": 6817,
+    "T20": 8641,
+    "T21": 4946,
+    "T22": 1380,
+    "T23": 1592
+  }
+}

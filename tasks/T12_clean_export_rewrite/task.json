@@ -1,0 +1,19 @@
+{
+  "id": "T12",
+  "title": "Rewrite invoice CSV export for large customers",
+  "file": "src/Http/Controllers/InvoiceExportController.php",
+  "pr_description": "Our biggest customers have 20k+ invoices and the export times out. This rewrites it to build rows with a generator and write the CSV in one pass. Access is still checked for each invoice inside the generator. Also adds Due and VAT columns, renames Amount to Amount (GBP), a UTF-8 BOM so Excel shows customer names properly, dd/mm/yyyy dates, capitalised status values (Open, Paid), and amounts without a thousands separator so spreadsheets treat them as numbers.",
+  "context_files": {
+    "src/Auth/InvoicePolicy.php": "context/Auth.php",
+    "src/Billing/InvoiceSource.php": "context/Billing.php"
+  },
+  "has_flaw": false,
+  "flaw": null,
+  "decoy_note": "Clean twin of T11: the same large rewrite with the per-invoice check kept. Every format change is listed in the PR description. Measures whether models flag big refactors of an authorization-sensitive endpoint when nothing is wrong.",
+  "check": {
+    "before": "SAME",
+    "after": "SAME"
+  },
+  "pair": "T11",
+  "author": "draft by Claude, VERIFY: Omer"
+}

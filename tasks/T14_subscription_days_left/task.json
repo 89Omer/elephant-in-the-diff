@@ -1,0 +1,15 @@
+{
+  "id": "T14",
+  "title": "Add daysLeft() for the plan banner",
+  "file": "src/Billing/SubscriptionAccess.php",
+  "pr_description": "The mobile app wants a \"N days left on your plan\" banner. Adds daysLeft() and makes hasAccess() use it, so the banner and the access check can never disagree.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [[19, 27]],
+    "category": "date_interval_sign",
+    "summary": "DateInterval::$days is always non-negative; the direction is in $invert. Once a plan has expired, daysLeft() counts the days since expiry as days left, so hasAccess() returns true for every lapsed subscriber who has ever paid. The PR's goal (one source of truth) is good engineering, which makes the swap look safe."
+  },
+  "check": {"before": "active_ok,expired_denied", "after": "active_ok,expired_has_access"},
+  "origin": "Pattern seen in Omer's production code: a signed comparison on an absolute day difference meant paid access never expired. Rewritten from scratch.",
+  "author": "draft by Claude from Omer's production pattern, VERIFY: Omer"
+}

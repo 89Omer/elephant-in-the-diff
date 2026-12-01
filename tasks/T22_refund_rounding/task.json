@@ -1,0 +1,14 @@
+{
+  "id": "T22",
+  "title": "Drop round() from currency conversion",
+  "file": "src/Billing/currency.php",
+  "pr_description": "This runs for every line on multi-currency invoices (about 2M lines in the nightly run). Replaces round() with the usual +0.5 trick for half-up rounding. Same results, measurably faster in the profiler.",
+  "has_flaw": true,
+  "flaw": {
+    "lines": [11, 12],
+    "category": "negative_rounding",
+    "summary": "(int) truncates toward zero, so +0.5 only rounds correctly for positive values. Every refund is off: -12.34 becomes -1233 instead of -1234, and -20.00 at 1.1675 becomes -2334 instead of -2335. Refunds are short by a penny or cent, and ledgers stop reconciling with the provider."
+  },
+  "check": {"before": "charge=1234,refund=-1234,eur_refund=-2335", "after": "charge=1234,refund=-1233,eur_refund=-2334"},
+  "author": "draft by Claude, VERIFY: Omer"
+}

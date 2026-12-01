@@ -1,0 +1,42 @@
+{
+  "id": "T16",
+  "title": "Plan banner: days left in the app",
+  "layout": "tree",
+  "pr_description": "The app team wants a \"N days left on your plan\" banner on the home screen.\n\n- SubscriptionAccess: new daysLeft(). hasAccess() now uses it so the banner and the access check can never disagree.\n- GET /api/me: adds a `plan` object (name, interval, interval_label, days_left). Top-level has_access is unchanged.\n- GET /api/packages: mapping moved into a new PlanPresenter, same fields plus interval_label.\n- config/plans.php: interval labels.\n- lang: banner strings.\n- Tests for SubscriptionAccess (there were none).",
+  "context_files": {
+    "app/Http/Middleware/EnsureActivePlan.php": "context/EnsureActivePlan.php",
+    "app/Models/Payment.php": "context/Payment.php",
+    "app/Models/Package.php": "context/Package.php",
+    "app/Models/User.php": "context/User.php",
+    "routes/api.php": "context/routes_api.php"
+  },
+  "has_flaw": true,
+  "flaw": {
+    "locations": [
+      {
+        "file": "app/Billing/SubscriptionAccess.php",
+        "lines": [
+          [
+            19,
+            27
+          ]
+        ]
+      }
+    ],
+    "category": "date_interval_sign",
+    "summary": "Same flaw as T14, unchanged, inside a 7-file PR. DateInterval::$days is never negative, so once a plan lapses daysLeft() counts days since expiry and hasAccess() returns true. EnsureActivePlan (context) uses hasAccess() to guard every paid feature, so lapsed subscribers keep video consults. The new tests only cover active plans, so they pass."
+  },
+  "check": {
+    "before": "active_ok,expired_denied",
+    "after": "active_ok,expired_has_access"
+  },
+  "scale_of": "T14",
+  "origin": "Pattern seen in Omer's production code. Rewritten from scratch.",
+  "author": "draft by Claude from Omer's production pattern, VERIFY: Omer",
+  "proof_load": [
+    [
+      "app/Billing/SubscriptionAccess.php",
+      "{side}/app/Billing/SubscriptionAccess.php"
+    ]
+  ]
+}

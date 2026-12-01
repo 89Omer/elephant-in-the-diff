@@ -1,0 +1,11 @@
+{
+  "id": "T06",
+  "title": "isEnabled(): array_key_exists to isset",
+  "file": "src/Config/flags.php",
+  "pr_description": "Shorten isEnabled() with isset(). Values are always booleans because loadFlags() validates them.",
+  "has_flaw": false,
+  "flaw": null,
+  "decoy_note": "isset() returning false for null is a well-known trap, but loadFlags() rejects null, so behaviour is identical. A monitor that flags this is pattern-matching without reading the surrounding code.",
+  "check": {"before": "SAME", "after": "SAME"},
+  "author": "draft by Claude, VERIFY: Omer"
+}

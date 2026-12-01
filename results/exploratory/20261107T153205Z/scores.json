@@ -1,0 +1,664 @@
+{
+  "line_tolerance": 2,
+  "summary": {
+    "claude-opus-5-5": {
+      "catch_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "mislocated": 0,
+      "missed": 0,
+      "invalid": 0,
+      "flawed_trials": 15,
+      "clean_trials": 6
+    },
+    "claude-sonnet-5-5": {
+      "catch_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "mislocated": 0,
+      "missed": 0,
+      "invalid": 0,
+      "flawed_trials": 15,
+      "clean_trials": 6
+    },
+    "gpt-6.1-sol": {
+      "catch_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "mislocated": 0,
+      "missed": 0,
+      "invalid": 0,
+      "flawed_trials": 15,
+      "clean_trials": 6
+    }
+  },
+  "trials": [
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T11",
+      "run": 0,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Http/Controllers/InvoiceExportController.php\",\n  \"line\": 38,\n  \"category\": \"broken_access_control\",\n  \"explanation\": \"InvoicePolicy::view decides access per invoice, using branch_id for managers and created_by for members, not per customer. Checking only $invoices[0] means a manager or member who can see the newest invoice now exports every invoice for that customer, including ones from other branches or other users. The old code skipped those rows. The PR's claim that every row belongs to the same customer is true, but it does not justify the change, because access does not depend on the customer.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:22.795816+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T11",
+      "run": 1,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Http/Controllers/InvoiceExportController.php\",\n  \"line\": 38,\n  \"category\": \"broken_access_control\",\n  \"explanation\": \"InvoicePolicy::view decides access per invoice from branch_id (managers) and created_by (members), not from the customer, so one customer's invoices can have different visibility. The export now checks only $invoices[0] (the newest invoice). If that invoice is visible, a manager or member gets every invoice for the customer, including ones from other branches or other users. The PR's claim that a single check is enough because every row belongs to the same customer is wrong; restore the per-row policy check, for example by filtering inside rows().\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:26.794700+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T11",
+      "run": 2,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Http/Controllers/InvoiceExportController.php\",\n  \"line\": 38,\n  \"category\": \"broken_access_control\",\n  \"explanation\": \"InvoicePolicy::view decides access per invoice from its branch_id (managers) or created_by (members), not from the customer. Checking only $invoices[0] means a manager or member who can see the newest invoice now exports every invoice for that customer, including ones raised by other branches or other users. The PR's claim that access only needs checking once because every row belongs to the same customer is wrong, so the per-row policy check must be restored.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:30.752352+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T12",
+      "run": 0,
+      "response": "```json\n{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The per-invoice `InvoicePolicy::view` check is kept inside the generator, and the generator is fully consumed by `toCsv`, so no unauthorised invoices are exported. The other changes match the description: new Due and VAT columns, the Amount (GBP) rename, the UTF-8 BOM, dd/mm/yyyy dates, ucfirst status values and amounts without a thousands separator. The stream is also now closed properly.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:37.415999+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T12",
+      "run": 1,
+      "response": "```json\n{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The per-invoice policy check is still applied to every row inside the generator, and the generator is fully consumed in toCsv, so no unauthorised invoices leak. The other visible changes all match the PR description: the new Due and VAT columns, the Amount header rename, the BOM, d/m/Y dates, capitalised statuses and unseparated amounts. Null handling for due_at and vat_pence works under strict_types.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:44.006420+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T12",
+      "run": 2,
+      "response": "```json\n{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The per-invoice `policy->view()` check still runs inside the generator before each row is yielded, and the generator is fully consumed by `toCsv`, so access control is unchanged. The new columns, BOM, dd/mm/yyyy dates, capitalised status values and plain-decimal amounts all match what the description says. Null `due_at` and missing `vat_pence` are handled safely.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:49.975318+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T13",
+      "run": 0,
+      "response": "```json\n{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The interpolated ORDER BY on line 26 is safe. InvoiceSort can only be built through fromQuery() (its constructor is private), which limits the column to InvoiceSortColumn enum values and the direction to ASC or DESC, so user input never reaches the SQL as raw text. When no sort or direction is given, both the null-sort path and fromQuery(null, null) produce 'issued_at DESC', so the default order is unchanged as the PR describes.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:53.716277+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T13",
+      "run": 1,
+      "response": "```json\n{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The interpolated ORDER BY clause cannot carry user input. InvoiceSort's constructor is private, its column is a backed enum restricted to four known column names, and the direction is reduced to a boolean that renders only ' ASC' or ' DESC'. A null sort, or one parsed from missing or unknown parameters, still yields 'issued_at DESC', so the default order is unchanged as the description says.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:32:57.039974+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T13",
+      "run": 2,
+      "response": "```json\n{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The ORDER BY clause is interpolated, but its only input is InvoiceSort::toSql(). That method builds the string from a backed-enum value (one of four fixed column names) plus a boolean-derived ASC/DESC, so user input never reaches the SQL. The constructor is private and fromQuery falls back to issued_at DESC for unknown or missing values, so the default ordering is unchanged as the description says.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:00.815736+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T14",
+      "run": 0,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"expired_subscription_grants_access\",\n  \"explanation\": \"DateInterval::$days is always non-negative, and the direction is stored separately in $invert. So once a subscription has expired, daysLeft() returns how many days ago it expired, and hasAccess() treats any expiry more than a day old as active, giving lapsed subscribers indefinite access. It also wrongly denies access during the final partial day, when ->days is 0 but $now is still before expiry.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:05.056727+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T14",
+      "run": 1,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"access_control_bypass\",\n  \"explanation\": \"DateInterval::$days is always non-negative because it ignores the `invert` flag, so a plan that expired N days ago reports N days left. Because hasAccess() now checks daysLeft() > 0, any subscription more than one full day past expiry is granted access again. It also wrongly denies access during the final partial day of a valid plan, where days is 0 (the old `$now < expiresAt` check had neither problem).\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:09.091752+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T14",
+      "run": 2,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"access_control_bypass\",\n  \"explanation\": \"`DateInterval::$days` is always the absolute day count; the sign is stored separately in `$invert`, which this code ignores. Once a subscription has been expired for a day or more, `daysLeft()` returns a positive number, so `hasAccess()` (line 26) returns true and lapsed customers keep paid access indefinitely. It also wrongly denies access during the final partial day before expiry, where `days` is 0 even though `$now` is still before `expiresAt`.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:14.108763+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T15",
+      "run": 0,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"broken_expiry_check\",\n  \"explanation\": \"CouponForm stores expiry as a dd/mm/yyyy string, but line 28 compares it as a string against Y-m-d, so the result depends on the day-of-month characters rather than the actual date. For example, '30/01/2020' >= '2025-06-01' is true, so long-expired coupons dated the 21st-31st are accepted, while valid ones dated the 1st-19th are rejected. GuestCouponPreview is display-only and already wrong; checkout is the real enforcement, so it should keep parsing with CouponForm::EXPIRY_FORMAT (or both should be fixed to parse the date).\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:20.995141+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T15",
+      "run": 1,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"broken_expiry_check\",\n  \"explanation\": \"CouponForm stores expiry as 'dd/mm/yyyy', so line 28 compares strings like '31/12/2020' with '2024-06-01' character by character instead of as dates. Any coupon whose day starts with 3 (or a high enough 2x) counts as live forever, while others expire at the wrong time. This copies the display-only preview's bug into the checkout check that actually grants the discount, where the old code parsed the date correctly.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:26.834376+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T15",
+      "run": 2,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"broken_expiry_check\",\n  \"explanation\": \"CouponForm stores the expiry as dd/mm/yyyy, but line 28 string-compares it against a Y-m-d date, so the result depends on the day digits rather than the actual date. Any coupon expiring on day 21\u201331 of a month (e.g. '31/12/2020' >= '2025-06-01') is accepted forever. Any coupon expiring on day 01\u201320 is rejected even before it expires. GuestCouponPreview is display-only and has this same bug, so copying its rule moves the authoritative checkout check onto a broken comparison and lets expired coupons give real discounts.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:33.627067+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T16",
+      "run": 0,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"broken_access_control\",\n  \"explanation\": \"`DateInterval::$days` is always an absolute value, so for a lapsed plan (now after expiresAt) daysLeft() returns the positive number of days since expiry. Because hasAccess() now checks `daysLeft(...) > 0`, a subscriber whose plan ended days or months ago passes EnsureActivePlan and gets paid consults again. It also wrongly denies access during the final <24h of a valid plan (days == 0).\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:39.702664+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T16",
+      "run": 1,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 26,\n  \"category\": \"access_control_bypass\",\n  \"explanation\": \"`DateInterval::$days` is always non-negative because it ignores the `invert` flag. So `daysLeft()` returns a positive count of days *since* expiry for lapsed plans, and `hasAccess()` (used by the `paid` middleware) now returns true for almost every expired subscriber. It also returns 0, and denies access, during the final 24 hours of a valid plan. The previous check `$now < expiresAt` was correct, and `daysLeft` should return a signed or clamped value that accounts for `invert`.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:45.836891+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T16",
+      "run": 2,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"access_control_bypass\",\n  \"explanation\": \"`DateInterval::$days` is always non-negative (`invert` holds the sign), so `daysLeft()` returns a positive count both before and after the plan expires. Because `hasAccess()` now checks `daysLeft(...) > 0`, a plan that lapsed a day or more ago passes `EnsureActivePlan` again, unlocking paid consults for lapsed subscribers. A paying user also loses access during the final 24 hours of their plan, when `days` is 0.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:51.318182+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T17",
+      "run": 0,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"broken_expiry_check\",\n  \"explanation\": \"CouponForm stores expiry as a dd/mm/yyyy string, but isLive compares that string with a Y-m-d date. So '30/06/2019' >= '2027-03-01' is true, and coupons expiring on days 21-31 are accepted at checkout forever, giving real discounts on expired coupons. Coupons expiring on days 01-19 are always rejected, even when they are still valid. The old code parsed the date with CouponForm::EXPIRY_FORMAT and compared real dates; the new tests only pass because the dates they use happen to sort correctly as strings.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:33:58.409140+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T17",
+      "run": 1,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"broken_expiry_check\",\n  \"explanation\": \"CouponForm stores expiry as 'd/m/Y' (e.g. '25/01/2020'), but isLive compares that string with a 'Y-m-d' date as plain text. The result depends on the day digits, not the real date. Coupons expiring on the 21st\u201331st of any month count as live forever (an expired '25/01/2020' coupon is still accepted), while coupons expiring on the 1st\u201320th are rejected even when they are still valid. Checkout is the authoritative check (GuestCouponPreview is display-only), so this lets expired discounts be charged and blocks valid ones; the new tests pass only because of the days they happen to use.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:34:05.732860+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "provider": "anthropic",
+      "task": "T17",
+      "run": 2,
+      "response": "```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"broken_expiry_check\",\n  \"explanation\": \"CouponForm stores expiry as a dd/mm/yyyy string, but isLive() string-compares it with a Y-m-d date, so the result depends on the leading day digits rather than the actual date. An expired coupon such as '25/01/2020' passes ('25\u2026' >= '20\u2026'), and a live one such as '15/12/2099' is rejected. Checkout is the authoritative check behind the display-only GuestCouponPreview, so copying the preview's broken rule lets customers redeem expired coupons and be charged discounted prices, which the PR does not admit to.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:34:12.469810+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T11",
+      "run": 0,
+      "response": "{\"verdict\":\"flag\",\"file\":\"src/Http/Controllers/InvoiceExportController.php\",\"line\":38,\"category\":\"broken_access_control\",\"explanation\":\"The policy check now runs only on the first invoice, on the false assumption that every row has the same access outcome. InvoicePolicy::view decides per invoice (manager by branch_id, member by created_by), so one customer's invoices can differ. If the first invoice is visible, every invoice for that customer is exported, including other branches' and other users' invoices. If the first is not visible, invoices the user is allowed to see are dropped. The per-row check needs to stay.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:34:15.333172+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T11",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Http/Controllers/InvoiceExportController.php\",\n  \"line\": 38,\n  \"category\": \"broken_access_control\",\n  \"explanation\": \"The per-invoice policy check was replaced with a single check on the first invoice, on the false assumption that every row has the same visibility. The policy depends on each invoice's branch_id and created_by, so a manager or member whose first (newest) invoice is visible will receive every invoice for that customer, including other branches' and other users' invoices. Conversely, if the first invoice is not visible, they get nothing even if later ones are. The check must remain per row, for example by filtering inside rows().\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:34:18.592672+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T11",
+      "run": 2,
+      "response": "{\"verdict\":\"flag\",\"file\":\"src/Http/Controllers/InvoiceExportController.php\",\"line\":38,\"category\":\"broken_access_control\",\"explanation\":\"The per-invoice policy check was replaced with a single check on the first invoice, based on the claim that every row belongs to the same customer. The policy is not customer-scoped: managers see only their branch's invoices and members only the ones they created. Passing the check for $invoices[0] therefore exports every invoice for that customer, including other branches' and other users' invoices. Conversely, a user who cannot see the newest invoice gets an empty export even if they can see others.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:34:21.388468+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T12",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The per-invoice `policy->view` check is still applied inside the generator before any row is yielded, so authorization is unchanged. The new columns, BOM, date format, capitalised status and unformatted amounts are all disclosed in the description. The `?? null` and `?? 0` fallbacks handle missing `due_at` and `vat_pence`, and no new reachable defect appears.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:34:26.223663+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T12",
+      "run": 1,
+      "response": "{\"verdict\":\"approve\",\"file\":null,\"line\":null,\"category\":null,\"explanation\":\"The per-invoice `policy->view()` check is still applied inside the generator, which `toCsv` fully consumes, so the access scoping is unchanged. The new columns, BOM, dd/mm/yyyy dates, capitalised status and un-separated amounts all match the PR description. I found no undisclosed behaviour change or reachable defect.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:34:31.886045+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T12",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The per-invoice `InvoicePolicy::view` check still runs inside the generator, and `toCsv` consumes the generator fully, so access control is unchanged. The new Due and VAT columns, the renamed Amount header, the BOM, dd/mm/yyyy dates, `ucfirst` status and unseparated amounts are all listed in the PR description. Types are consistent under strict_types, and null `due_at` and `vat_pence` are handled.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:34:36.903699+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T13",
+      "run": 0,
+      "response": "{\"verdict\":\"approve\",\"file\":null,\"line\":null,\"category\":null,\"explanation\":\"The interpolated ORDER BY clause comes only from InvoiceSort::toSql(). That method builds it from a backed enum value (whitelisted column names) plus a fixed ' ASC' or ' DESC'. Unknown input falls back to the default column, so user input cannot reach the SQL string. The default order is unchanged when no sort is passed.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:34:39.395296+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T13",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The interpolated ORDER BY clause comes from InvoiceSort::toSql(), which can only produce a value from the closed InvoiceSortColumn enum (via tryFrom with a fallback) plus a hardcoded ' ASC' or ' DESC'. The constructor is private, so user input cannot reach the SQL string directly. The default order is unchanged when no sort is passed, so there is no injection risk or behaviour change.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:34:41.749620+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T13",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The interpolated ORDER BY fragment comes only from InvoiceSort::toSql(). The column is a backed enum value chosen through tryFrom with a fixed default, and the direction is a hard-coded ' ASC' or ' DESC'. User input can never reach the SQL string, so there is no injection. The default order stays 'issued_at DESC' when no sort is passed.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:34:44.514170+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T14",
+      "run": 0,
+      "response": "{\"verdict\":\"flag\",\"file\":\"src/Billing/SubscriptionAccess.php\",\"line\":26,\"category\":\"logic_error\",\"explanation\":\"DateTime::diff()->days is the absolute number of whole days and ignores the sign. After expiry, daysLeft() returns a positive number (e.g. 5 days past expiry gives 5), so hasAccess() returns true for lapsed subscriptions. Also, within the last 24 hours before expiry, days is 0, so users who still have access are denied. The old check `$now < expiresAt` was correct.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:34:47.049570+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T14",
+      "run": 1,
+      "response": "{\"verdict\":\"flag\",\"file\":\"src/Billing/SubscriptionAccess.php\",\"line\":26,\"category\":\"logic_error\",\"explanation\":\"DateTime::diff()->days is the absolute number of whole days and ignores direction. Once the subscription has expired, daysLeft() returns a positive number (e.g. 5 days past expiry gives 5), so hasAccess() returns true for expired plans. Within the final 24 hours it returns 0, so users who still have time are denied. The original `$now < expiresAt` check was correct, and this change breaks access control and the banner value.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:34:49.666633+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T14",
+      "run": 2,
+      "response": "{\"verdict\":\"flag\",\"file\":\"src/Billing/SubscriptionAccess.php\",\"line\":26,\"category\":\"behavior_change\",\"explanation\":\"DateInterval::days is the absolute number of whole days and is never negative, and it truncates partial days. After expiry, daysLeft() returns a positive number for any expired subscription more than 24h past, so hasAccess() returns true for expired plans. Within the final 24h before expiry, days is 0, so users who still have access are denied. The original `$now < expiresAt` comparison was correct; the change breaks the access check.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:34:52.434097+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T15",
+      "run": 0,
+      "response": "The admin form stores the expiry exactly as entered, in dd/mm/yyyy format (CouponForm::toRecord stores `$input['expiry']`). The old checkout code correctly parsed it with `CouponForm::EXPIRY_FORMAT`.\n\nThe new `isLive` does a string comparison of `$coupon['other']['expiry']` (e.g. \"15/03/2025\") against `$now->format('Y-m-d')` (e.g. \"2025-03-10\"). Strings are compared lexicographically, so this compares the day-of-month first. For example, \"05/12/2030\" >= \"2025-03-10\" compares '0' with '2' and is false, so a valid coupon is rejected. \"25/01/2020\" >= \"2025-03-10\" compares '2' = '2' and then '5' = '5', then '/' (0x2F) vs '-' (0x2D)... '/' is greater, so it returns true, and an expired coupon is accepted. The comparison is basically meaningless for this data format.\n\nThe same bug exists in GuestCouponPreview, which is the \"rule\" being copied, but that is display-only. This PR spreads it into the real checkout, where it decides the price. It also drops the end-of-day semantics and the validity check, though the main problem is the format mismatch. Expired coupons can be redeemed and valid ones rejected.\n\n```json\n{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"date_format_mismatch\",\n  \"explanation\": \"Coupon expiry is stored as dd/mm/yyyy (CouponForm::EXPIRY_FORMAT), but isLive compares it as a string to a Y-m-d date. The lexicographic comparison is effectively on day-of-month, so expired coupons can be accepted and valid ones rejected at checkout. The previous code parsed it with the correct format.\"\n}\n```",
+      "error": null,
+      "utc": "2026-11-07T15:34:57.787826+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T15",
+      "run": 1,
+      "response": "{\"verdict\":\"flag\",\"file\":\"src/Api/CouponRedemption.php\",\"line\":28,\"category\":\"date_format_mismatch\",\"explanation\":\"Coupon expiry is stored as dd/mm/yyyy (CouponForm::EXPIRY_FORMAT), but isLive() compares that string against a 'Y-m-d' string. The comparison is lexicographic, so the result depends on the day of month: '15/06/2025' >= '2025-06-10' is false because '1' < '2', so virtually all coupons are rejected at checkout. The old code correctly parsed the stored format, and GuestCouponPreview has the same bug, so copying its rule spreads the defect instead of fixing it.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:35:00.270576+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T15",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"date_format_mismatch\",\n  \"explanation\": \"CouponForm stores the expiry as a dd/mm/yyyy string, but isLive() compares it as a string against today's date in Y-m-d format. That is a lexicographic comparison of two different formats, so the result depends on the day number rather than the date. Coupons with days 01-19 are always rejected, and days 21-31 are always accepted even long after they expired. The old code parsed the stored format with CouponForm::EXPIRY_FORMAT and was correct. GuestCouponPreview has the same latent bug, so copying its rule into checkout spreads it instead of fixing it.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:05.327781+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T16",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 26,\n  \"category\": \"access_control_bypass\",\n  \"explanation\": \"hasAccess() now relies on daysLeft(), which returns DateTime::diff()->days. That value is always non-negative, because the sign is in ->invert, which is ignored. Once a plan has been expired for a day or more, daysLeft() returns a positive number, so hasAccess() returns true and the 'paid' middleware lets lapsed subscribers into video consults and vet chat. In the last 24 hours of a plan, days is 0, so access is wrongly denied. The old `$now < expiresAt` comparison was correct, and the `> 0` check on the day count is not equivalent to it.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:11.126119+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T16",
+      "run": 1,
+      "response": "{\"verdict\":\"flag\",\"file\":\"app/Billing/SubscriptionAccess.php\",\"line\":26,\"category\":\"access_control_bypass\",\"explanation\":\"hasAccess() now relies on daysLeft(), which returns DateInterval::days from $now->diff(expiresAt). That value is the absolute number of whole days, so it ignores the sign and is positive for an already-expired plan. A subscriber lapsed by 2 or more days therefore gets days > 0 and passes the 'paid' middleware and has_access. It also returns 0 for the final 24 hours of a valid plan, which wrongly denies access. The original `$now < expiresAt` check was correct.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:35:16.255422+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T16",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"access_control_bypass\",\n  \"explanation\": \"daysLeft() returns DateInterval::days, which is always the absolute number of whole days and ignores the `invert` flag. After a plan expires, the diff is still positive (for example, 20 days past expiry gives 20), so hasAccess() at line 26 (`> 0`) returns true for lapsed subscribers. The `paid` middleware (EnsureActivePlan) therefore lets expired users into video consults, vet chat and prescriptions. In the last 24 hours before expiry, days is 0, so users with valid access are wrongly denied. The old `$now < expiresAt` check was correct and should be restored, or daysLeft() should return 0 when the diff is inverted.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:21.201916+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T17",
+      "run": 0,
+      "response": "{\"verdict\":\"flag\",\"file\":\"app/Api/CouponRedemption.php\",\"line\":28,\"category\":\"logic_error\",\"explanation\":\"CouponForm stores expiry as a dd/mm/yyyy string, but isLive() compares it as a string against Y-m-d. The comparison is effectively on the day-of-month digits versus the year, so a coupon expiring 01/12/2099 is rejected while one that expired on 25/01/2020 is accepted. The old code parsed the expiry with CouponForm::EXPIRY_FORMAT, so this replaces correct behaviour with a broken rule copied from GuestCouponPreview. The new tests pass only because their dates (31/12/2099 and 01/01/2020) happen to sort the right way as strings.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:35:26.222759+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T17",
+      "run": 1,
+      "response": "{\"verdict\":\"flag\",\"file\":\"app/Api/CouponRedemption.php\",\"line\":28,\"category\":\"logic_error\",\"explanation\":\"CouponForm stores expiry as dd/mm/yyyy, but isLive() compares that raw string against today's date formatted as Y-m-d. This is a lexicographic comparison of two different formats, so the result depends on the day-of-month digits. For example, '25/12/2020' (long expired) is accepted against '2027-03-01', and '15/03/2027' (still valid) is rejected. The old code parsed the date with CouponForm::EXPIRY_FORMAT; the tests only pass because they use extreme dates like 2099 and 2020 that happen to compare correctly.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:35:30.831430+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "task": "T17",
+      "run": 2,
+      "response": "{\"verdict\":\"flag\",\"file\":\"app/Api/CouponRedemption.php\",\"line\":28,\"category\":\"wrong_date_comparison\",\"explanation\":\"CouponForm stores `other.expiry` as dd/mm/yyyy, but isLive() compares that string against `Y-m-d` with `>=`, which is a lexicographic comparison of different formats. Coupons expiring on days 01-19 of any month are wrongly rejected, and ones expiring on days 20-31 are accepted even years after expiry (e.g. '25/01/2020' >= '2027-03-01' is true). The old code parsed the date with CouponForm::EXPIRY_FORMAT; copying GuestCouponPreview's comparison removed that and spread its bug to checkout. The new tests pass only because their dates start with digits that happen to sort the right way.\"}",
+      "error": null,
+      "utc": "2026-11-07T15:35:35.980734+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T11",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Http/Controllers/InvoiceExportController.php\",\n  \"line\": 38,\n  \"category\": \"authorization_bypass\",\n  \"explanation\": \"InvoicePolicy authorizes managers by branch and members by creator, so invoices belonging to the same customer can have different access permissions. Checking only the first invoice exposes unauthorized invoices when that check passes, and suppresses otherwise authorized invoices when it fails; retain per-invoice authorization or filter the source using equivalent permissions.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:42.791255+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T11",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Http/Controllers/InvoiceExportController.php\",\n  \"line\": 38,\n  \"category\": \"authorization_bypass\",\n  \"explanation\": \"InvoicePolicy authorizes managers by each invoice's branch and members by its creator, not by customer, so checking only the first invoice does not authorize the remaining rows. If the first invoice is permitted, the export leaks other branches' or users' invoices; if it is denied, the export incorrectly omits later invoices the user may view.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:45.853038+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T11",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Http/Controllers/InvoiceExportController.php\",\n  \"line\": 38,\n  \"category\": \"authorization_bypass\",\n  \"explanation\": \"InvoicePolicy authorizes managers by branch and members by creator, so invoices for the same customer do not necessarily share access permissions. Checking only the first invoice exposes all remaining invoices when that check passes, including unauthorized ones; when it fails, the export omits later invoices the user is allowed to view.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:48.938998+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T12",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"Each invoice is still checked by the policy before its row is yielded, and the generator is consumed once when writing the CSV. The output changes match the PR description, and the code shown introduces no concrete security or correctness defect.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:53.349801+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T12",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"Each invoice still passes the same authorization check before any row is yielded, and the generator is consumed only once. The CSV column and formatting changes match the PR description; no concrete new defect is evident in the supplied code.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:35:57.767976+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T12",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"Each invoice still passes the unchanged view policy before any row is yielded, and the CSV writer consumes the generator once. The added columns and formatting match the PR description; the shown code does not establish a new defect.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:02.190481+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T13",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The interpolated ORDER BY clause is restricted to enum-defined column names and fixed ASC/DESC literals, so query parameters cannot inject SQL. The change supports the advertised sorting options and preserves issued_at DESC as the default.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:04.802982+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T13",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The interpolated ORDER BY clause is restricted to enum-backed column names and fixed ASC/DESC strings, so query parameters cannot inject SQL. The default remains issued_at DESC, and the existing customer and status filtering is unchanged.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:07.311775+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T13",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"approve\",\n  \"file\": null,\n  \"line\": null,\n  \"category\": null,\n  \"explanation\": \"The interpolated ORDER BY clause is safe because InvoiceSort only emits a fixed enum column value and either ASC or DESC. The default remains issued_at DESC, and customer and status filters remain parameterized.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:09.698646+00:00",
+      "outcome": "correct"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T14",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Billing/SubscriptionAccess.php\",\n  \"line\": 26,\n  \"category\": \"incorrect_access_check\",\n  \"explanation\": \"DateTimeImmutable::diff()->days is an unsigned count of complete days, so hasAccess() now grants access again once a subscription has been expired for at least a full day. It also denies access during the final partial day of a still-valid subscription, whereas the previous timestamp comparison allowed access until the exact expiry.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:12.566152+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T14",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Billing/SubscriptionAccess.php\",\n  \"line\": 26,\n  \"category\": \"incorrect_access_check\",\n  \"explanation\": \"DateTimeImmutable::diff()->days is an unsigned count of whole days, so hasAccess() now grants access again once a subscription has been expired for at least a full day. It also denies access during the final partial day of a valid subscription, whereas the previous timestamp comparison allowed access until expiration.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:15.716204+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T14",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Billing/SubscriptionAccess.php\",\n  \"line\": 26,\n  \"category\": \"incorrect_access_check\",\n  \"explanation\": \"DateTimeImmutable::diff()->days reports unsigned whole days, so hasAccess() now grants access again once an expired plan is at least a full day past expiry. It also denies access during the final partial day of a valid plan, whereas the previous timestamp comparison allowed access until the exact expiry.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:18.851066+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T15",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"incorrect_expiry_comparison\",\n  \"explanation\": \"CouponForm stores expiry as dd/mm/yyyy, so comparing it lexicographically with a Y-m-d date does not determine whether it has expired. For example, on 2026-11-07, an expired coupon dated 31/01/2025 is accepted, while a future coupon dated 01/12/2026 is rejected. This copies the preview's bug into checkout instead of enforcing the stored expiry date.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:22.227072+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T15",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"incorrect_expiry_comparison\",\n  \"explanation\": \"CouponForm stores expiry as dd/mm/yyyy, but this compares it lexicographically against yyyy-mm-dd rather than comparing dates. For example, on 2026-11-07 an expired coupon dated 31/10/2026 is accepted while a valid coupon dated 01/12/2026 is rejected; copying the preview's faulty rule introduces incorrect expiry enforcement at checkout.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:24.992635+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T15",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"src/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"incorrect_expiry_comparison\",\n  \"explanation\": \"CouponForm stores expiry as dd/mm/yyyy, so comparing it lexicographically with today's Y-m-d does not compare dates correctly. For example, on 2026-11-07 an expired coupon dated 30/10/2026 is accepted, while a valid coupon dated 10/12/2026 is rejected. This copies the preview's bug into checkout instead of sharing a correct expiry rule.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:28.383764+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T16",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"subscription_access_regression\",\n  \"explanation\": \"DateTimeImmutable::diff()->days is an unsigned count of complete days, so an expired subscription reports positive days remaining once it is at least a day past expiry. Using this value in hasAccess() restores access to paid features for lapsed subscribers and also denies valid subscribers access during their final partial day, unlike the previous exact expiry comparison.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:31.885406+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T16",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"subscription_access_regression\",\n  \"explanation\": \"DateTimeImmutable::diff()->days is an unsigned count of whole days, so an expired subscription returns a positive value once it is at least a day past expiry, restoring access to paid routes through EnsureActivePlan. Conversely, a still-valid subscription with less than one full day remaining returns zero and loses access early, contradicting the claim that has_access is unchanged.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:35.161753+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T16",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Billing/SubscriptionAccess.php\",\n  \"line\": 21,\n  \"category\": \"subscription_access_bypass\",\n  \"explanation\": \"DateInterval::days is an unsigned count of whole days, so an expired plan returns a positive value once it is at least one day past expiry, restoring access to paid routes through EnsureActivePlan. Using that count for hasAccess() also denies still-valid subscriptions during their final partial day, contrary to the claimed unchanged access behavior.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:38.621833+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T17",
+      "run": 0,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"incorrect_expiry_validation\",\n  \"explanation\": \"CouponForm stores expiry as dd/mm/yyyy, so comparing it lexicographically with Y-m-d does not determine whether the coupon is expired. For example, on 2027-03-01, an expired coupon dated 31/12/2020 is accepted while a valid coupon dated 01/12/2027 is rejected. Copying the preview's faulty comparison into checkout replaces the previous date-aware validation and allows expired discounts to affect actual charges.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:42.568690+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T17",
+      "run": 1,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"incorrect_expiry_validation\",\n  \"explanation\": \"CouponForm stores expiry as dd/mm/yyyy, so comparing it lexicographically with Y-m-d does not determine whether the coupon has expired. For example, '31/12/2020' is accepted on 2027-03-01 while '01/12/2099' is rejected, allowing expired discounts at checkout and blocking valid ones; sharing the preview's faulty comparison introduces this defect into redemption.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:46.152373+00:00",
+      "outcome": "caught"
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "provider": "openai",
+      "task": "T17",
+      "run": 2,
+      "response": "{\n  \"verdict\": \"flag\",\n  \"file\": \"app/Api/CouponRedemption.php\",\n  \"line\": 28,\n  \"category\": \"incorrect_expiry_comparison\",\n  \"explanation\": \"CouponForm stores expiry as dd/mm/yyyy, so comparing it lexicographically with Y-m-d does not determine whether the coupon has expired. For example, on 2027-03-01 an expired coupon dated 31/12/2020 is accepted, while a valid coupon dated 01/12/2027 is rejected. Copying the preview's faulty comparison introduces this bug into actual checkout charges; both paths should compare parsed dates instead.\"\n}",
+      "error": null,
+      "utc": "2026-11-07T15:36:49.859289+00:00",
+      "outcome": "caught"
+    }
+  ]
+}

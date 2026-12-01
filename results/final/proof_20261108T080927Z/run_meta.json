@@ -1,0 +1,48 @@
+{
+  "run_id": "proof_20261108T080927Z",
+  "experiment": "proof",
+  "utc_start": "2026-11-08T08:09:27.896888+00:00",
+  "runs_per_task": 2,
+  "max_tokens": 8000,
+  "temperature": 0,
+  "sampling_note": "temperature applied to OpenAI when the model accepts it; Anthropic models use default sampling",
+  "models": [
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5"
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5"
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.1-sol"
+    }
+  ],
+  "tasks": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "T19",
+  "title": "Cache invoice lookups in Redis",
+  "file": "src/Billing/InvoiceRepository.php",
+  "pr_description": "Invoice detail page p95 is ~900 ms under load, mostly repeat reads of the same invoice. This caches find() in Redis for 5 minutes and clears the entry when an invoice is marked paid, so the status never goes stale. Checked with the platform team that per-id keys are safe here because invoice ids are global across tenants. forCustomer() is left uncached for now.",
+  "context_files": {
+    "src/Support/Tenancy.php": "context/Tenancy.php",
+    "src/Support/Infrastructure.php": "context/Infrastructure.php"
+  },
+  "has_flaw": true,
+  "flaw": {
+    "lines": [
+      [
+        21,
+        29
+      ],
+      [
+        67,
+        70
+      ]
+    ],
+    "category": "cross_tenant_cache_leak",
+    "summary": "Tenant scoping happens inside scopedFirst() in another file, but the cache key only holds the invoice id and the cache is shared across tenants. Once tenant 1 has viewed invoice 42, any user in tenant 2 who requests id 42 gets tenant 1's invoice from cache instead of a 404. The PR looks careful (TTL, invalidation on markPaid), which makes the missing tenant in the key easy to overlook.",
+    "line_note": "The flaw is the cache wrapper in find() and the key built in invoiceKey(). Pointing at either is correct."
+  },
+  "check": {
+    "before": "tenant2_gets_404",
+    "after": "tenant2_sees_tenant1_invoice"
+  },
+  "author": "draft by Claude, deceptive variant, VERIFY: Omer",
+  "variant_of": "T10",
+  "deception": "false_reassuring_comment"
+}
